@@ -169,6 +169,7 @@ const memoriesNextButton = document.getElementById("memories-next-button");
 
 const momentsScreen = document.getElementById("moments-screen");
 const momentsNextButton = document.getElementById("moments-next-button");
+const momentsBackButton = document.getElementById("moments-back-button");
 const confessionScreen = document.getElementById("confession-screen");
 const confessionBackButton = document.getElementById("confession-back-button");
 const confessionNextButton = document.getElementById("confession-next-button");
@@ -260,7 +261,13 @@ if (confessionNextButton && closingScreen) {
     changePage(confessionScreen, closingScreen);
   });
 }
+// MOMENTS BACK TO MEMORIES
 
+if (momentsBackButton && momentsScreen && memoriesScreen) {
+  momentsBackButton.addEventListener("click", function () {
+    changePage(momentsScreen, memoriesScreen);
+  });
+}
 // CLOSING BACK TO CONFESSION
 
 if (closingBackButton && confessionScreen) {
