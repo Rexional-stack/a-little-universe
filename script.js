@@ -103,10 +103,11 @@ setInterval(function () {
 }, 3000);
 
 const galleryPhotos = document.querySelectorAll(
-  ".photo-card img, .memory-card img"
-);
+  ".photo-card img, .memory-card img, .moment-row img"
+)
 
 /// OPEN PHOTOS AND SCREENSHOTS
+
 galleryPhotos.forEach(function (photo) {
   photo.addEventListener("click", function () {
     lightboxImage.src = photo.src;
@@ -114,15 +115,21 @@ galleryPhotos.forEach(function (photo) {
 
     const lightboxCaption = memoryLightbox.querySelector("p");
 
-    if (photo.closest(".memory-card")) {
-      lightboxCaption.textContent = "Kenangan yang tercipta, meski tak pernah berada di tempat yang sama. ✦";
+    if (photo.closest(".moment-row")) {
+      lightboxCaption.textContent =
+        "Some little conversations are worth keeping. ✦";
+    } else if (photo.closest(".memory-card")) {
+      lightboxCaption.textContent =
+        "Kenangan yang tercipta, meski tak pernah berada di tempat yang sama. ✦";
     } else {
-      lightboxCaption.textContent = "Sama siapapin dia kedepannya, aku harap itu yang terbaik. ✦";
+      lightboxCaption.textContent =
+        "Sama siapapun dia kedepannya, aku harap itu yang terbaik. ✦";
     }
 
     memoryLightbox.hidden = false;
   });
 });
+
 
 // Close with button
 closeLightbox.addEventListener("click", function () {
@@ -146,110 +153,122 @@ document.addEventListener("keydown", function (event) {
   }
 });
 
+
+
+
 /* =================================
-   MEMORIES & CLOSING NAVIGATION
+   TIMELINE, MEMORIES & CLOSING
 ================================= */
+
+const timelineScreen = document.getElementById("timeline-screen");
+const timelineBackButton = document.getElementById("timeline-back-button");
+const timelineNextButton = document.getElementById("timeline-next-button");
 
 const memoriesScreen = document.getElementById("memories-screen");
 const memoriesNextButton = document.getElementById("memories-next-button");
 
+const momentsScreen = document.getElementById("moments-screen");
+const momentsNextButton = document.getElementById("moments-next-button");
+const confessionScreen = document.getElementById("confession-screen");
+const confessionBackButton = document.getElementById("confession-back-button");
+const confessionNextButton = document.getElementById("confession-next-button");
+
+const closingStar = document.getElementById("closing-star");
+const closingStarMessage = document.getElementById("closing-star-message");
+
 const closingScreen = document.getElementById("closing-screen");
 const closingBackButton = document.getElementById("closing-back-button");
 
-// BUTTON: GALLERY TO MEMORIES
-const memoriesButton = document.createElement("button");
+// TRANSITION FUNCTION
+function changePage(currentPage, nextPage) {
+  currentPage.classList.add("page-exit");
 
-memoriesButton.textContent = "Little Things I Remember ✦";
-memoriesButton.id = "memories-button";
+  setTimeout(function () {
+    currentPage.hidden = true;
+    currentPage.classList.remove("page-exit");
 
-galleryScreen.appendChild(memoriesButton);
+    nextPage.hidden = false;
+    nextPage.classList.add("page-enter");
 
-// BUTTON: MEMORIES BACK TO GALLERY
+    setTimeout(function () {
+      nextPage.classList.remove("page-enter");
+    }, 800);
+
+  }, 500);
+}
+
+// GALLERY TO TIMELINE
+const timelineOpenButton = document.createElement("button");
+
+timelineOpenButton.textContent = "Our Timeline ✦";
+timelineOpenButton.className = "timeline-nav-button";
+timelineOpenButton.id = "timeline-open-button";
+
+galleryScreen.appendChild(timelineOpenButton);
+
+timelineOpenButton.addEventListener("click", function () {
+  changePage(galleryScreen, timelineScreen);
+});
+
+// TIMELINE BACK TO GALLERY
+timelineBackButton.addEventListener("click", function () {
+  changePage(timelineScreen, galleryScreen);
+});
+
+// TIMELINE TO MEMORIES
+timelineNextButton.addEventListener("click", function () {
+  changePage(timelineScreen, memoriesScreen);
+});
+
+// MEMORIES BACK TO TIMELINE
 const memoriesBackButton = document.createElement("button");
 
-memoriesBackButton.textContent = "↶ Back to Gallery";
+memoriesBackButton.textContent = "↶ Back to Timeline";
+memoriesBackButton.className = "timeline-nav-button";
 memoriesBackButton.id = "memories-back-button";
 
 memoriesScreen.appendChild(memoriesBackButton);
 
-// // BUTTON: MEMORIES TO CLOSING
-memoriesNextButton.textContent = "One Last Little Note ✦";
-
-
-// GALLERY TO MEMORIES
-memoriesButton.addEventListener("click", function () {
-  galleryScreen.classList.add("page-exit");
-
-  setTimeout(function () {
-    galleryScreen.hidden = true;
-    galleryScreen.classList.remove("page-exit");
-
-    memoriesScreen.hidden = false;
-    memoriesScreen.classList.add("page-enter");
-
-    setTimeout(function () {
-      memoriesScreen.classList.remove("page-enter");
-    }, 800);
-
-  }, 500);
-});
-
-
-// MEMORIES BACK TO GALLERY
 memoriesBackButton.addEventListener("click", function () {
-  memoriesScreen.classList.add("page-exit");
-
-  setTimeout(function () {
-    memoriesScreen.hidden = true;
-    memoriesScreen.classList.remove("page-exit");
-
-    galleryScreen.hidden = false;
-    galleryScreen.classList.add("page-enter");
-
-    setTimeout(function () {
-      galleryScreen.classList.remove("page-enter");
-    }, 800);
-
-  }, 500);
+  changePage(memoriesScreen, timelineScreen);
 });
 
+// MEMORIES TO THE LITTLE THINGS I MISS
+memoriesNextButton.textContent = "The Little Things I Miss ✦";
 
-// MEMORIES TO CLOSING
 memoriesNextButton.addEventListener("click", function () {
-  memoriesScreen.classList.add("page-exit");
-
-  setTimeout(function () {
-    memoriesScreen.hidden = true;
-    memoriesScreen.classList.remove("page-exit");
-
-    closingScreen.hidden = false;
-    closingScreen.classList.add("page-enter");
-
-    setTimeout(function () {
-      closingScreen.classList.remove("page-enter");
-    }, 800);
-
-  }, 500);
+  changePage(memoriesScreen, momentsScreen);
 });
 
 
-// CLOSING BACK TO MEMORIES
-closingBackButton.addEventListener("click", function () {
-  closingScreen.classList.add("page-exit");
+// THE LITTLE THINGS I MISS TO CLOSING
 
-  setTimeout(function () {
-    closingScreen.hidden = true;
-    closingScreen.classList.remove("page-exit");
+if (momentsNextButton && confessionScreen) {
+  momentsNextButton.addEventListener("click", function () {
+    changePage(momentsScreen, confessionScreen);
+  });
+}
 
-    memoriesScreen.hidden = false;
-    memoriesScreen.classList.add("page-enter");
+if (confessionBackButton && momentsScreen) {
+  confessionBackButton.addEventListener("click", function () {
+    changePage(confessionScreen, momentsScreen);
+  });
+}
 
-    setTimeout(function () {
-      memoriesScreen.classList.remove("page-enter");
-    }, 800);
+if (confessionNextButton && closingScreen) {
+  confessionNextButton.addEventListener("click", function () {
+    changePage(confessionScreen, closingScreen);
+  });
+}
 
-  }, 500);
-});
+// CLOSING BACK TO CONFESSION
+
+if (closingBackButton && confessionScreen) {
+  closingBackButton.addEventListener("click", function () {
+    changePage(closingScreen, confessionScreen);
+  });
+}
+
 ;// BACKGROUND MUSIC
 
 const backgroundMusic = document.getElementById("background-music");
@@ -298,7 +317,7 @@ const starMessages = [
   "Jangan menyerah, ya. Banyak hal indah menunggumu. Aku selalu mendoakanmu. Jaga diri, Vin. ✦",
   "Tetap semangat, ya. Jangan pernah berhenti mengejar mimpi. Aku masih menyayangimu dan akan selalu mendukungmu. Take care, Vin. ✦"
 ];
-letfoundStars = new Set();
+let foundStars = new Set();
 function createInteractiveStars() {
   if (!interactiveStars) return;
 
@@ -390,3 +409,56 @@ function updateCountdown() {
 
 updateCountdown();
 setInterval(updateCountdown, 1000);
+
+// ONE LAST STAR
+
+if (closingStar && closingStarMessage) {
+  closingStar.addEventListener("click", function () {
+    closingStarMessage.hidden = !closingStarMessage.hidden;
+
+    closingStar.classList.toggle(
+      "star-revealed",
+      !closingStarMessage.hidden
+    );
+  });
+}
+
+// FINAL ENDING
+
+const endJourneyButton = document.getElementById("end-journey-button");
+const finalEnding = document.getElementById("final-ending");
+
+if (endJourneyButton && finalEnding) {
+  endJourneyButton.addEventListener("click", function () {
+
+    // Tampilkan layar terakhir
+    finalEnding.hidden = false;
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        finalEnding.classList.add("show-ending");
+      });
+    });
+
+    // Fade out musik selama kurang lebih 15 detik
+    if (backgroundMusic && !backgroundMusic.paused) {
+      const originalVolume = backgroundMusic.volume;
+      let volume = originalVolume;
+
+      const fadeAudio = setInterval(function () {
+        volume -= 0.01;
+
+        if (volume <= 0) {
+          backgroundMusic.volume = 0;
+          backgroundMusic.pause();
+          backgroundMusic.volume = originalVolume;
+          clearInterval(fadeAudio);
+        } else {
+          backgroundMusic.volume = volume;
+        }
+
+      }, 100);
+    }
+
+  });
+}
